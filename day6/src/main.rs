@@ -60,11 +60,15 @@ fn main() {
 	println!("pos of 2026: {:?}", anspos);
 	// and then i used this desmos graph to solve for it
 	// https://www.desmos.com/calculator/rh4okwhrqo
+	print_map(&mut map);
 }
 
 fn print_map(map: &mut [[usize; N]; N]){
 	for row in map{
-		println!("{:?}", row);
+		for item in row {
+			print!("{:4} ",*item);
+		}
+		println!();
 	}
 }
 
@@ -74,35 +78,31 @@ fn populate_square(x: usize, y: usize, neighbors: &mut HashMap<usize, HashSet<us
 	} else if x == 0 {
 		let candidates = neighbors.get(&map[y-1][x]).unwrap();
 		// should only have two options please (or one)
-		if (candidates.len() == 1) {
-			map[y][x] = *(candidates.iter().next().unwrap());
-		} else {
-			map[y][x] =
-				if y == 1 {
-					// randomly choose one of the options available
-					*(candidates.iter().next().unwrap())
-				} else {
-					let bad_list = neighbors.get(&map[y-2][x+1]).unwrap();
-					*(candidates.iter().filter(|x| !bad_list.contains(x)).next().unwrap())
-				};
-		}
+
+		map[y][x] =
+			if y == 1 {
+				// randomly choose one of the options available
+				*(candidates.iter().next().unwrap())
+			} else {
+				let bad_list = neighbors.get(&map[y-2][x+1]).unwrap();
+				*(candidates.iter().filter(|x| !bad_list.contains(x)).next().unwrap())
+			};
+
 		neighbors.get_mut(&map[y][x]).unwrap().remove(&map[y-1][x]);
 		neighbors.get_mut(&map[y-1][x]).unwrap().remove(&map[y][x]);
 	} else if y == 0 {
 		let candidates = neighbors.get(&map[y][x-1]).unwrap();
-		if (candidates.len() == 1) {
-			map[y][x] = *(candidates.iter().next().unwrap());
-		} else {
-			// should only have two options please
-			map[y][x] =
-				if x == 1 {
-					// randomly choose one of the options available
-					*(candidates.iter().next().unwrap())
-				} else {
-					let bad_list = neighbors.get(&map[y+1][x-2]).unwrap();
-					*(candidates.iter().filter(|x| !bad_list.contains(x)).next().unwrap())
-				};
-		}
+
+		// should only have two options please
+		map[y][x] =
+			if x == 1 {
+				// randomly choose one of the options available
+				*(candidates.iter().next().unwrap())
+			} else {
+				let bad_list = neighbors.get(&map[y+1][x-2]).unwrap();
+				*(candidates.iter().filter(|x| !bad_list.contains(x)).next().unwrap())
+			};
+
 		neighbors.get_mut(&map[y][x]).unwrap().remove(&map[y][x-1]);
 		neighbors.get_mut(&map[y][x-1]).unwrap().remove(&map[y][x]);
 	} else {

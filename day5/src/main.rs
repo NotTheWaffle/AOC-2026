@@ -1,9 +1,14 @@
+use std::fs::File;
+use std::io::{BufRead, BufReader};
 use std::collections::HashSet;
 
 fn main() {
 	const PART2: bool = true;
 
-	let input = "[/3] [1->9] [oct] [*5] [2] [0->9] [3] [bksp] [*9]";
+	let file = File::open("src/input.txt").unwrap();
+	let reader = BufReader::new(file);
+
+	let input = reader.lines().next().unwrap().unwrap();
 	let buttons: Vec<Box<dyn Fn(&i32) -> i32>> = input.split(" ").map(|but| button(but.to_string())).collect();
 
 	let mut nums = HashSet::from([0_i32]);
